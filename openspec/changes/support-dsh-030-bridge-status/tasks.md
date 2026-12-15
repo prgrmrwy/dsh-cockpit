@@ -19,5 +19,5 @@
 
 ## 4. 发布
 
-- [ ] 4.1 合入 main 并推送，创建 `dsh-cockpit-bridge-v0.7.0` Release，标签指向实际构建所在的提交，上传 tgz。
-- [ ] 4.2 下载 Release 附件，与本地 tgz 逐字节比对，核对字节数与 sha256。
+- [x] 4.1 合入 main 并推送，创建 `dsh-cockpit-bridge-v0.7.0` Release，标签指向实际构建所在的提交，上传 tgz。
+- [x] 4.2 下载 Release 附件，与本地 tgz 逐字节比对，核对字节数与 sha256。

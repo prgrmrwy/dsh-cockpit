@@ -22,3 +22,8 @@ Host 监听 127.0.0.1:3246，合成 Magpie 网关 3247，驾驶舱替身 3248，
 **shim 诊断轮（单独记录）。** bridge 批次仍为 tgz 原样，只在官方 status 客户端挂观察器以调用两个 shim 的注册点，改写记录仅该一项。Worktree shim 经已安装注册点生成 Remote-SSH 编辑器 URI，Memex shim 两次浏览只发起一次 acquire，就绪后两次都得到地址，设置页显示转发行与 1/8。观察器读到官方状态依次为运行、完成未读、清除，桥接线路同样收到三阶段快照，共 6 次。其余检查与不改写轮一致。
 
 本轮只覆盖 DSH 0.3。0.7.0 未在 0.2 宿主上实测，按设计依靠 `engines.dsh` 与发布说明让 0.2 设备留在 0.6.5。
+
+## 发布（4.1、4.2）
+
+- 提交 `e83a7117f98bc4d9666119ad7b319151227a6644` 快进推送到 main。提交后重新 `npm pack` 与已验收 tgz 逐字节一致。
+- [`dsh-cockpit-bridge-v0.7.0`](https://github.com/prgrmrwy/dsh-cockpit/releases/tag/dsh-cockpit-bridge-v0.7.0) 指向上述提交，非草稿、非预发布。下载附件与已验收 tgz 逐字节一致，52618 B，sha256 同上。
