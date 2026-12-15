@@ -220,6 +220,14 @@ describe('cockpit bridge client', () => {
     fixture.cleanup()
   })
 
+  it('injects the DSH 0.3 standalone session status service', async () => {
+    // DSH 0.3 registers per-session status as its own service; without this
+    // inject `ctx.uiSession.sessionStatus` is not subscribable and no
+    // status-snapshot is ever sent.
+    const mod = await import('../src/client/index.js')
+    expect(mod.inject).toEqual(['sessions', 'uiSession', 'uiSession.sessionStatus'])
+  })
+
   it('stays silent when the official status observable is absent', async () => {
     // Legacy surfaces only expose pendingInteractions. Without the official
     // map the cockpit keeps its run-round model, so the bridge must not invent
@@ -374,7 +382,7 @@ describe('cockpit bridge client', () => {
       'x-dsh-cockpit-bridge-capability': CAPABILITY,
     })
     expect(JSON.parse(String(helloInit.body))).toEqual({
-      version: '0.6.5',
+      version: '0.7.0',
       protocolVersion: 2,
       current: 'already-open',
     })

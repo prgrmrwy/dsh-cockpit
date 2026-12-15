@@ -10,6 +10,17 @@ Cordis 服务名 `cockpitBridge.editorOpen` 向任意同页面插件提供远程
 消费方只传绝对路径；bridge 使用父页面握手下发的 SSH config alias，在原始用户点击
 链路中生成 `vscode://vscode-remote/ssh-remote+<alias><path>?windowId=_blank`。
 
+## 0.7.0 发布说明（支持 DSH 0.3 的独立会话状态服务）
+
+**只支持 DSH `>=0.3.0-rc.1 <0.4.0-0`。** DSH 0.2.x 设备继续使用 0.6.5。
+
+- **现象**：设备 DSH 0.3 上，会话经历运行、完成未读、切回清除时，bridge 0.6.5 不发送官方状态快照（`status-snapshot`），驾驶舱无法据此反映官方未读集合。
+- **原因**：DSH 0.3 把每会话状态从 `uiSession` 上的属性拆成独立服务 `uiSession.sessionStatus`，由 `@deepseek-ai/dsh-client-ui-session-status` 提供。0.6.5 不注入该服务，读不到状态源，于是保持静默。
+- **修复**：客户端插件注入 `uiSession.sessionStatus`，包元数据声明提供该服务的官方包，并声明 `engines.dsh`。React peer 改为 `^19.0.0`，hello 上报版本 0.7.0。
+- **影响面**：上报协议、协议版本、最小字段、会话打开确认、pending snapshot、`cockpitBridge.forwards` 与 `cockpitBridge.editorOpen` 均未变。读不到官方状态源时仍保持静默，不发伪造的空快照。
+- **为什么不兼容 0.2**：0.2 没有注册 `uiSession.sessionStatus` 服务。客户端插件的注入项只要有一个解析不到，整个插件就静默不加载，所以 0.7.0 装到 0.2 设备上会连会话打开确认一起失效。
+- **回滚**：0.7.0 在 0.3 设备上出问题时，在该设备的清单里停用 bridge 与两个配套 shim，再 `dsh build` 并重启该设备 DSH web。0.6.5 在 0.3 上不上报状态，不能作为 0.3 的回退版本。
+
 ## 0.6.5 发布说明（设置导航图标改用官方图标槽）
 
 只影响设备 DSH 设置导航里「驾驶舱转发」那一行的图标：接缝 `cockpitBridge.forwards`、

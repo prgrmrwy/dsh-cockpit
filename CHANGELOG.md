@@ -37,6 +37,7 @@
 
 ### Fixed
 
+- 设备 DSH 0.3 上 bridge 不发送官方状态快照：0.3 把每会话状态拆成独立服务 `uiSession.sessionStatus`，bridge 改为注入该服务。0.7.0 只支持 DSH 0.3，0.2 设备继续使用 0.6.5（bridge 0.7.0，change `support-dsh-030-bridge-status`）。
 - 设备 DSH 升级到 0.2.2 后，设置导航「驾驶舱转发」行同时显示转发箭头与宿主默认齿轮（`>svg` 不再命中被 `span` 包住的官方图标）：改用官方 `settings.section.icon` 槽，删除按文案标记行、MutationObserver 与按钮伪元素旧适配（bridge 0.6.5）。
 - 设备 Host 重启后工作台停在连接错误页（白屏）时，顶栏 ↻（现为「重连并重新加载当前设备」）、同一菜单项与离线遮罩的重连按钮，会在新连接就绪后重新加载当前设备一次，不必整页刷新驾驶舱；服务端为每次工作台启动记录一行不含 token 的诊断日志。
 - 工作台 iframe 委派 microphone / clipboard 权限，DSH 语音输入与复制可用。

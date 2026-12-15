@@ -62,13 +62,13 @@ interface SlotsLike {
   }, component: (props: IconSlotProps) => unknown): unknown
 }
 
-export const inject = ['sessions', 'uiSession']
+export const inject = ['sessions', 'uiSession', 'uiSession.sessionStatus']
 
 const CAPABILITY_HEADER = 'x-dsh-cockpit-bridge-capability'
 /** Registered on BOTH `settings.section` and `settings.section.icon`: the shell
  * seats the glyph only on the row whose id matches the section (`only: row.id`). */
 const FORWARDS_SECTION_ID = 'dsh-cockpit-forwards'
-const PLUGIN_VERSION = '0.6.5'
+const PLUGIN_VERSION = '0.7.0'
 const PROTOCOL_VERSION = 2
 /** Official per-session status snapshot (running / completionUnread). */
 const STATUS_PROTOCOL_VERSION = 1
