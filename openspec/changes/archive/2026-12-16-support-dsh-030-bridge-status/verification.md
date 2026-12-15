@@ -27,3 +27,7 @@ Host 监听 127.0.0.1:3246，合成 Magpie 网关 3247，驾驶舱替身 3248，
 
 - 提交 `e83a7117f98bc4d9666119ad7b319151227a6644` 快进推送到 main。提交后重新 `npm pack` 与已验收 tgz 逐字节一致。
 - [`dsh-cockpit-bridge-v0.7.0`](https://github.com/prgrmrwy/dsh-cockpit/releases/tag/dsh-cockpit-bridge-v0.7.0) 指向上述提交，非草稿、非预发布。下载附件与已验收 tgz 逐字节一致，52618 B，sha256 同上。
+
+## 下游接入
+
+- ohmydsh `a1adc8c7` 把 bridge pin 改为本 Release URL 并重新启用两个 shim。正式 URL 下全新 profile 连续构建 69→0，旧 27 项组合升级 3→0，实装 bridge 文件与附件逐字节一致，浏览器不改写轮与 shim 诊断轮均通过。记录见 ohmydsh 归档 change `2026-12-16-restore-cockpit-on-dsh-0-3`。
