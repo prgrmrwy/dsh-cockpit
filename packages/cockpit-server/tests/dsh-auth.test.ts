@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dshCookieName, exchangeDshLaunchToken, inspectDshCookie } from '../src/connectivity/dsh-auth.js'
+import { dshCookieName, exchangeDshLaunchToken, inspectDshCookie, isDshAuthenticationRequired } from '../src/connectivity/dsh-auth.js'
 
 const endpoint = new URL('http://127.0.0.1:3081')
 const otherAuthority = '127.0.0.1:3999'
@@ -11,6 +11,29 @@ const cookieNameFor = dshCookieName
 function response(body: string, status: number, headers: Record<string, string>): Response {
   return new Response(body, { status, headers })
 }
+
+describe('DSH authentication challenge', () => {
+  const html = `<!doctype html>
+<html lang="en"><head><title>Connect to this Host</title></head><body>
+<section id="auth-card" class="card"><form id="token-form" action="./" method="get" aria-labelledby="token-title">
+<input id="token" type="password" name="token" required></form>
+<dsh-device-pairing></dsh-device-pairing></section>
+<script defer src="./pairing/client.js"></script></body></html>`
+
+  it('recognizes the 0.3 Host login form and the legacy text challenge', () => {
+    expect(isDshAuthenticationRequired(401, html, 'text/html; charset=utf-8')).toBe(true)
+    expect(isDshAuthenticationRequired(401, 'dsh web authentication required; reopen the URL printed by dsh web.', 'text/plain')).toBe(true)
+  })
+
+  it('rejects generic or incomplete login pages and unexpected response types', () => {
+    expect(isDshAuthenticationRequired(200, html, 'text/html')).toBe(false)
+    expect(isDshAuthenticationRequired(401, html, 'text/plain')).toBe(false)
+    expect(isDshAuthenticationRequired(401, '<title>Connect to this Host</title>', 'text/html')).toBe(false)
+    for (const marker of ['action="./"', 'name="token"', '<dsh-device-pairing>', './pairing/client.js']) {
+      expect(isDshAuthenticationRequired(401, html.replace(marker, ''), 'text/html')).toBe(false)
+    }
+  })
+})
 
 describe('DSH launch token exchange authority binding', () => {
   it.each(['/', './'])('accepts only the known clean root redirect %s without following it', async location => {

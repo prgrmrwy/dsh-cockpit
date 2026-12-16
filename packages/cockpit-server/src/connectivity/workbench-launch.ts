@@ -66,7 +66,7 @@ export async function probeAuthenticatedDsh(
       ...(signal === undefined ? {} : { signal }),
     })
     const body = await response.text()
-    return isDshAuthenticationRequired(response.status, body) ? 'dsh' : 'not-dsh'
+    return isDshAuthenticationRequired(response.status, body, response.headers.get('content-type')) ? 'dsh' : 'not-dsh'
   } catch {
     return 'unavailable'
   }

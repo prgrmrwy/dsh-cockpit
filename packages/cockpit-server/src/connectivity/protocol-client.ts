@@ -94,7 +94,7 @@ export class HttpStatusError extends Error {
 }
 
 /** The tunnel readiness gate accepts only a proven rc.2 RPC endpoint or the
- * exact DSH 0.1.2 authentication challenge. Full protocol setup follows inside
+ * official DSH authentication challenge. Full protocol setup follows inside
  * DeviceLifecycle, where the device's write-only launch token is available. */
 export async function probeDshCarrier(endpoint: URL, signal: AbortSignal): Promise<{ ok: boolean; state: DeviceState; diagnostic: string }> {
   const rc2 = await new Rc2Client({ endpoint }).probe()
@@ -102,8 +102,8 @@ export async function probeDshCarrier(endpoint: URL, signal: AbortSignal): Promi
   try {
     const response = await fetch(new URL('/', endpoint), { method: 'GET', redirect: 'manual', signal })
     const body = await response.text()
-    if (isDshAuthenticationRequired(response.status, body)) {
-      return { ok: true, state: 'READY', diagnostic: 'DSH 0.1.2 authentication required' }
+    if (isDshAuthenticationRequired(response.status, body, response.headers.get('content-type'))) {
+      return { ok: true, state: 'READY', diagnostic: 'DSH authentication required' }
     }
     return { ok: false, state: response.status === 401 ? 'NON_DSH_SERVICE' : 'DSH_UNAVAILABLE', diagnostic: 'endpoint is not a supported DSH service' }
   } catch (cause) {
@@ -125,7 +125,7 @@ export async function createDeviceProtocol(options: CreateProtocolOptions): Prom
 
   const root = await fetchResponse(doFetch, new URL('/', options.endpoint), { method: 'GET', redirect: 'manual' })
   const rootBody = await root.text()
-  if (!isDshAuthenticationRequired(root.status, rootBody)) {
+  if (!isDshAuthenticationRequired(root.status, rootBody, root.headers.get('content-type'))) {
     if (root.status === 401) throw new Error('NON_DSH_SERVICE: endpoint returned a non-DSH authentication challenge')
     throw new HttpStatusError(rc2Probe.diagnostic, root.status)
   }

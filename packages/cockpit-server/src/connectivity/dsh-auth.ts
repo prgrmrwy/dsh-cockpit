@@ -43,8 +43,17 @@ export function parseDshLaunchUrl(value: string, remoteDshPort: number): string 
   return entries[0][1]
 }
 
-export function isDshAuthenticationRequired(status: number, body: string): boolean {
-  return status === 401 && body.trim() === AUTH_REQUIRED_BODY
+export function isDshAuthenticationRequired(status: number, body: string, contentType: string | null): boolean {
+  if (status !== 401) return false
+  if (body.trim() === AUTH_REQUIRED_BODY) return true
+  // DSH 0.3 renders a login page. Require both its local token form and DSH pairing UI.
+  return contentType?.split(';', 1)[0]?.trim().toLowerCase() === 'text/html'
+    && body.startsWith('<!doctype html>')
+    && body.includes('<section id="auth-card" ')
+    && body.includes('<form id="token-form" action="./" method="get" ')
+    && body.includes('<input id="token" type="password" name="token" ')
+    && body.includes('<dsh-device-pairing>')
+    && body.includes('<script defer src="./pairing/client.js"></script>')
 }
 
 /** Exchange a DSH process launch token for the authority-bound browser cookie
